@@ -28,7 +28,10 @@ STYLING = (
     "lavado medio si la prenda es una parte superior; blusa o top liso en crema o "
     "blanco si la prenda es una parte inferior; calzado de piel sencillo; y, si "
     "encaja, una bolsa pequeña de piel en tono taupe al hombro. Nada de estampados "
-    "ni colores fuertes en las piezas de acompañamiento."
+    "ni colores fuertes en las piezas de acompañamiento. "
+    "REGLA DE CALZADO: si la prenda es un jean o pantalón de mezclilla (denim), o "
+    "el pantalón de acompañamiento es de mezclilla, el calzado debe ser SIEMPRE "
+    "tenis (zapatillas) blancos limpios, no calzado de piel."
 )
 
 # Uniformidad: las 6 imágenes del mismo producto deben verse como UNA sola sesión.
