@@ -1,9 +1,10 @@
 """Prompts por tipo de prenda para la API de imágenes.
 
-ESTILO v2 (dic-2026): editorial urbano tipo campaña Zara / Massimo Dutti.
+ESTILO v2.1 (dic-2026): editorial urbano tipo campaña Zara / Massimo Dutti.
 Modelo en la calle, luz natural de día nublado, arquitectura de piedra,
-outfit completo en tonos neutros. Una pose por imagen, 6 poses por producto,
-y la espalda SIEMPRE entra en las 6.
+outfit completo en tonos neutros. TODAS las tomas a CUERPO COMPLETO (de la
+cabeza a los pies). Una pose por imagen, 6 poses por producto, y la espalda
+SIEMPRE entra en las 6.
 """
 
 REGLA_MAESTRA = (
@@ -68,81 +69,77 @@ REFUERZO_SEGURO = (
 )
 
 # Para cada tipo: el encuadre base + exactamente 6 poses (una imagen por pose).
-# El orden importa: la PWA toma las primeras N (POSES_POR_PRODUCTO, hoy 6).
+# TODO a CUERPO COMPLETO (cabeza a pies). El orden importa: la PWA toma las
+# primeras N (POSES_POR_PRODUCTO, hoy 6).
+CUERPO_COMPLETO = (
+    "Plano entero a CUERPO COMPLETO: de la cabeza a los pies, con la modelo "
+    "ENTERA dentro del cuadro (sin cortar cabeza ni pies) y la prenda bien "
+    "visible y nítida."
+)
+
 TIPOS: dict[str, dict] = {
     "superior": {
         "label": "Superior (blusa, camisa, top, sweater, chamarra corta)",
-        "encuadre": (
-            "Plano americano: de la cabeza a media pierna o a las rodillas, con la "
-            "prenda grande en el cuadro y el outfit completo visible."
-        ),
+        "encuadre": CUERPO_COMPLETO,
         "poses": [
-            "de pie, ligeramente girada, con las manos en los bolsillos del pantalón y la mirada hacia un lado, fuera de cámara",
-            "caminando hacia la cámara por la banqueta, paso natural",
-            "tres cuartos, mirando a lo lejos, con una mano tocando el cuello o el cabello",
-            "de espaldas, girando un poco la cabeza por encima del hombro, mostrando el corte trasero de la prenda",
-            "de perfil, recargada ligeramente en una columna de piedra",
-            "plano medio cerrado de pecho a cadera, sin cortar la prenda, mostrando de cerca la tela, costuras, botones o cierre",
+            "de pie, frontal, cuerpo completo, con las manos en los bolsillos del pantalón y la mirada hacia un lado",
+            "caminando hacia la cámara por la banqueta, cuerpo completo, paso natural",
+            "de pie, tres cuartos, cuerpo completo, con una mano tocando el cuello o el cabello",
+            "de espaldas, cuerpo completo, girando un poco la cabeza por encima del hombro, mostrando el corte trasero",
+            "de perfil, cuerpo completo, recargada ligeramente en una columna de piedra",
+            "de pie, cuerpo completo, pose relajada con el peso en una pierna, mirando a lo lejos",
         ],
     },
     "inferior": {
         "label": "Inferior (pantalón, jean, falda, short)",
-        "encuadre": (
-            "Plano entero: de la cabeza a los pies, con la prenda inferior grande "
-            "y nítida; en los detalles, de la cintura a los pies."
-        ),
+        "encuadre": CUERPO_COMPLETO,
         "poses": [
             "caminando hacia la cámara por la banqueta, cuerpo completo",
-            "de pie, tres cuartos, con una mano en el bolsillo",
-            "de perfil, mostrando la caída de la prenda",
-            "de espaldas, mostrando el ajuste y los bolsillos traseros",
-            "sentada en un escalón de piedra, mostrando la caída sobre la pierna",
-            "detalle de la cintura a los pies, mostrando la tela, la pretina y el bajo sobre el calzado",
+            "de pie, tres cuartos, cuerpo completo, con una mano en el bolsillo",
+            "de perfil, cuerpo completo, mostrando la caída de la prenda",
+            "de espaldas, cuerpo completo, mostrando el ajuste y los bolsillos traseros",
+            "sentada en un escalón de piedra, cuerpo completo, mostrando la caída sobre la pierna",
+            "de pie, cuerpo completo, pose relajada mirando a lo lejos",
         ],
     },
     "completo": {
         "label": "Abrigo, blazer, vestido, mono, conjunto",
-        "encuadre": (
-            "Plano medio-largo: de la cabeza hasta justo debajo del bajo de la "
-            "prenda; la prenda domina el cuadro."
-        ),
+        "encuadre": CUERPO_COMPLETO,
         "poses": [
-            "de pie, frontal, ligeramente girada, con las manos en los bolsillos",
-            "caminando por la banqueta con movimiento natural de la tela",
-            "tres cuartos, mirando a lo lejos",
-            "de espaldas, girando la cabeza por encima del hombro, mostrando el corte trasero",
-            "de perfil, junto a una columna de piedra",
-            "detalle cerrado de cuello, solapa o escote, mostrando la tela y los acabados",
+            "de pie, frontal, cuerpo completo, ligeramente girada, con las manos en los bolsillos",
+            "caminando por la banqueta, cuerpo completo, con movimiento natural de la tela",
+            "de pie, tres cuartos, cuerpo completo, mirando a lo lejos",
+            "de espaldas, cuerpo completo, girando la cabeza por encima del hombro, mostrando el corte trasero",
+            "de perfil, cuerpo completo, junto a una columna de piedra",
+            "de pie, cuerpo completo, pose relajada con una mano en el bolsillo",
         ],
     },
     "calzado": {
         "label": "Calzado (zapatos, botas, sandalias, tenis)",
         "encuadre": (
-            "Plano cerrado de pies y tobillos, de la rodilla hacia abajo, sobre la "
-            "banqueta de piedra, con el calzado grande y nítido."
+            CUERPO_COMPLETO + " El CALZADO debe verse grande, claro y nítido."
         ),
         "poses": [
-            "de pie, pies juntos de frente",
-            "dando un paso sobre la banqueta",
-            "de perfil, mostrando la silueta del calzado",
-            "vista trasera del talón",
-            "pies cruzados recargada en una columna",
-            "detalle cenital desde arriba",
+            "de pie, frontal, cuerpo completo, con el calzado bien visible",
+            "caminando hacia la cámara por la banqueta, cuerpo completo",
+            "de perfil, cuerpo completo, mostrando la silueta del calzado",
+            "de espaldas, cuerpo completo, girando la cabeza por encima del hombro",
+            "de pie, cuerpo completo, recargada en una columna, un pie adelantado",
+            "de pie, cuerpo completo, pose relajada mirando a lo lejos",
         ],
     },
     "accesorio": {
         "label": "Accesorio (bolso, cinturón, gafas, joyería)",
         "encuadre": (
-            "Plano de detalle o plano medio con el accesorio grande y nítido; el "
-            "outfit urbano solo como apoyo."
+            CUERPO_COMPLETO + " El ACCESORIO debe verse puesto, claro y nítido."
         ),
         "poses": [
-            "llevado puesto en plano medio, de pie en la banqueta",
-            "caminando con el accesorio visible",
-            "detalle frontal cerrado",
-            "en la mano, plano cerrado",
-            "vista trasera o del cierre/broche",
-            "primerísimo plano de textura y material",
+            "de pie, frontal, cuerpo completo, con el accesorio puesto y visible",
+            "caminando por la banqueta, cuerpo completo, con el accesorio visible",
+            "de pie, tres cuartos, cuerpo completo",
+            "de espaldas, cuerpo completo, girando la cabeza por encima del hombro",
+            "de perfil, cuerpo completo, junto a una columna de piedra",
+            "de pie, cuerpo completo, pose relajada mirando a lo lejos",
         ],
     },
 }
