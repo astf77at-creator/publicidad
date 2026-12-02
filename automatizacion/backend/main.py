@@ -28,7 +28,7 @@ from .config import settings
 from .imaging import to_webp
 from .odoo import get_auth_odoo, get_odoo
 from .openai_images import generate_pose
-from .prompts import REFUERZO_SEGURO, TIPOS, build_prompt, poses_for
+from .prompts import REFUERZO_SEGURO, TIPOS, build_prompt, poses_for, random_locacion
 
 app = FastAPI(title="Automatización de imágenes de producto")
 log = logging.getLogger("automatizacion")
@@ -138,13 +138,13 @@ def _prune(max_age: float = 7200) -> None:
             _jobs.pop(k, None)
 
 
-def _generar_pose(these_refs, tipo, descripcion, pose, con_ancla):
+def _generar_pose(these_refs, tipo, descripcion, pose, con_ancla, locacion):
     """Genera una pose. Si OpenAI la rechaza por MODERACIÓN, reintenta con un
     prompt recatado y pose neutra. Devuelve el PNG, o None si aun así queda
     bloqueada (se omite esa pose sin tumbar el trabajo entero).
     Otros errores (cuota, red, formato) se propagan como siempre.
     """
-    prompt = build_prompt(tipo, descripcion, pose, anchor=con_ancla)
+    prompt = build_prompt(tipo, descripcion, pose, anchor=con_ancla, locacion=locacion)
     try:
         return generate_pose(these_refs, prompt)
     except Exception as e:  # noqa: BLE001
@@ -153,7 +153,7 @@ def _generar_pose(these_refs, tipo, descripcion, pose, con_ancla):
             raise
         safe = (build_prompt(tipo, descripcion,
                              "de pie, frontal, postura neutra y recatada",
-                             anchor=con_ancla) + " " + REFUERZO_SEGURO)
+                             anchor=con_ancla, locacion=locacion) + " " + REFUERZO_SEGURO)
         try:
             return generate_pose(these_refs, safe)
         except Exception as e2:  # noqa: BLE001
@@ -179,10 +179,11 @@ def _process_job(job_id: str, reference_id: int, tipo: str,
         # modelo, calzado, styling y colores (efecto "una sola sesión").
         anchor_png: bytes | None = None
         omitidas = 0
+        locacion = random_locacion()        # un fondo por generación, igual en las 6
         for i, pose in enumerate(poses, 1):
             these_refs = refs if anchor_png is None else refs + [anchor_png]
             png = _generar_pose(these_refs, tipo, descripcion, pose,
-                                anchor_png is not None)
+                                anchor_png is not None, locacion)
             if png is None:                 # bloqueada por moderación: se omite
                 omitidas += 1
                 _update(job_id, done=i,

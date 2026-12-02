@@ -7,11 +7,34 @@ cabeza a los pies). Una pose por imagen, 6 poses por producto, y la espalda
 SIEMPRE entra en las 6.
 """
 
+import random
+
+# Fondos/locaciones urbanas. Se elige UNO al azar por cada generación (producto)
+# y se usa igual en las 6 poses; así cada producto sale en un fondo distinto,
+# pero las 6 fotos de un mismo producto comparten el mismo fondo (una sesión).
+LOCACIONES = [
+    "una banqueta amplia junto a muros de piedra clara y columnas de un edificio clásico",
+    "una calle con fachadas de concreto claro y grandes ventanales con reflejos suaves",
+    "la entrada de un edificio con arcos y escalones de piedra",
+    "un pasillo exterior con columnas de concreto y muros encalados",
+    "una plaza urbana con muros de ladrillo claro pintado y escalones de piedra",
+    "una acera frente a un muro de piedra texturizada con una columna",
+    "una callejuela adoquinada con paredes de piedra antigua y faroles",
+    "la fachada de una tienda con grandes vitrinas y marco de concreto claro",
+    "un portal con puertas de madera oscura y marco de cantera",
+    "una terraza urbana con macetas grandes y muro de concreto claro",
+]
+
+
+def random_locacion() -> str:
+    """Devuelve una locación al azar (una por generación)."""
+    return random.choice(LOCACIONES)
+
 REGLA_MAESTRA = (
     "Estilo: fotografía editorial de moda urbana tipo campaña de Zara o Massimo "
-    "Dutti. La modelo está en una banqueta amplia de la ciudad, junto a columnas "
-    "y muros de piedra o concreto claro, con el fondo suavemente desenfocado "
-    "(poca profundidad de campo). Luz natural de día nublado, suave y pareja, sin "
+    "Dutti. La modelo está en la locación urbana indicada para esta sesión, con "
+    "el fondo suavemente desenfocado (poca profundidad de campo). Luz natural de "
+    "día nublado, suave y pareja, sin "
     "sombras duras. Paleta neutra y cálida: beige, gris piedra, café, crema; "
     "colores apagados y naturales, nada saturado. Modelo joven, delgada, de "
     "belleza natural, maquillaje mínimo, cabello suelto con movimiento natural, "
@@ -148,15 +171,18 @@ TIPOS: dict[str, dict] = {
 }
 
 
-def build_prompt(tipo: str, descripcion: str, pose: str, anchor: bool = False) -> str:
+def build_prompt(tipo: str, descripcion: str, pose: str, anchor: bool = False,
+                 locacion: str | None = None) -> str:
     cfg = TIPOS.get(tipo, TIPOS["completo"])
     extra = (" " + ANCLA) if anchor else ""
+    loc = locacion or LOCACIONES[0]
+    loc_txt = f"La locación de ESTA sesión es: {loc}. "
     return (
         f"Usa las imágenes subidas ÚNICAMENTE como referencia de la prenda (frente y "
         f"trasero): {descripcion}. "
         f"Genera UNA imagen en esta pose: {pose}. "
         f"Reproduce la prenda con fidelidad total en color, patrón, textura, proporción "
-        f"y detalles. {cfg['encuadre']} {REGLA_MAESTRA} {STYLING} {CONSISTENCIA} "
+        f"y detalles. {cfg['encuadre']} {loc_txt}{REGLA_MAESTRA} {STYLING} {CONSISTENCIA} "
         f"{DECORO}{extra}"
     )
 
